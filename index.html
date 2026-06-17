@@ -66,6 +66,8 @@
   .indicator-group{margin-bottom:16px}.indicator-group:last-child{margin-bottom:0}
   .indicator-label{font-size:13px;font-weight:600;color:var(--g800);margin-bottom:8px;line-height:1.4}
   .indicator-num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--teal);color:white;font-size:9px;font-weight:700;margin-right:6px;vertical-align:middle}
+  .look-for{font-size:11.5px;color:var(--g600);line-height:1.45;margin:0 0 10px;padding:7px 11px;background:var(--g50);border-radius:8px;border-left:3px solid var(--teal-mid)}
+  .look-for-tag{display:inline-block;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--teal);margin-right:6px}
   .sr-tag{display:inline-block;font-size:8px;font-weight:800;letter-spacing:.4px;color:var(--purple);background:var(--purple-light);border-radius:4px;padding:1px 5px;margin-left:4px;vertical-align:middle}
   .rating-options{display:flex;gap:8px;flex-wrap:wrap}
   .rating-btn{flex:1;min-width:90px;padding:10px 8px;border-radius:var(--rs);border:2px solid var(--g300);background:var(--white);font-size:13px;font-weight:600;cursor:pointer;transition:var(--t);text-align:center;color:var(--g600);display:flex;align-items:center;justify-content:center;gap:6px}
@@ -175,7 +177,7 @@
           <div class="session-avatar">NM</div>
           <div style="flex:1"><div class="session-name">Ms. Nomvula Mokoena</div><div class="session-detail">Grade 3 &middot; Khanya Primary &middot; Visit #3</div></div>
         </div>
-        <div class="landing-title">What did you observe today?</div>
+        <div class="landing-title">What will you observe today?</div>
         <div class="landing-sub">Choose the lesson type. This loads the right set of indicators for your observation.</div>
 
         <div class="mode-label">Select lesson type</div>
@@ -261,16 +263,17 @@
 
 const INDICATORS = [
   {id:1, sec:"Before Reading", pr:1.3, variants:["RA","SR"],
-    text:"The teacher engaged children before reading.",
-    short:"Engaged children before reading",
-    yesTitle:"What did you do? (Mark all that apply)",
-    yes:["Introduced the book (title, author, illustrator)","Connected the story to children’s experiences","Encouraged predictions","Explored the cover and end papers"],
+    text:"The teacher introduced the book and engaged children before reading.",
+    short:"Introduced book & engaged children",
+    yesTitle:"What did the teacher do? (Mark all that apply)",
+    yesOther:true,
+    yes:["Introduced the book (title, author, illustrator)","Connected the story to children’s experiences","Encouraged predictions","Briefly taught 1–2 challenging vocab words","Explored the cover and end papers"],
     challenges:["This step was skipped","Other"]},
 
   {id:2, sec:"During Reading", pr:1.1, variants:["RA","SR"],
     text:"Reads aloud clearly, accurately and at an appropriate pace so children can hear and understand.",
     short:"Clear, well-paced reading",
-    challenges:["Voice could be a bit clearer or louder","Read a little too quickly","Read a little too slowly","Some words could be pronounced more clearly","Volume, pace, or tone could be adjusted so children can follow more easily","Other"],
+    challenges:["Voice could be a bit clearer or louder","Read a little too quickly","Read a little too slowly","Could pronounce some words more accurately","Volume, pace, or tone could be adjusted so children can follow more easily","Other"],
     srChallenges:["Pace was too quick for learners to read along"]},
 
   {id:3, sec:"During Reading", pr:2.1, variants:["RA","SR"],
@@ -281,39 +284,44 @@ const INDICATORS = [
   {id:4, sec:"During Reading", pr:2.6, variants:["RA","SR"],
     text:"Used short interactions during reading to support comprehension.",
     short:"Interactions during reading",
-    yesTitle:"What did you do? (Mark all that apply)",
-    yes:["Explained important words or ideas","Asked children to think or respond to the story or their predictions","Used pauses, page turns, or pictures to build interest","Showed how pictures and book features help tell the story"],
+    yesTitle:"What did the teacher do? (Mark all that apply)",
+    yesOther:true,
+    yes:["Explained important words or ideas","Asked children to think or respond to the story or their predictions","Used pauses, page turns, or pictures to build interest","Showed how pictures and book features help tell the story","Used call-and-response"],
     challenges:["This step was skipped","Other"]},
 
   {id:5, sec:"During Reading", pr:3.1, variants:["RA","SR"],
     text:"Kept interactions short so the story flowed smoothly.",
     short:"Kept the story flowing",
-    challenges:["Pauses were more frequent than needed","Talking during interactions ran a bit long","Students seemed to lose focus","Instructions or questions were repeated more than needed","It was hard to get back to the story","Other"]},
+    challenges:["Pauses were more frequent than needed","At a few points, explaining or retelling took the place of reading the story","Talking during interactions ran a bit long","Students seemed to lose focus","Instructions or questions were repeated more than needed","It was hard to get back to the story","Other"]},
 
   /* ---- Shared Reading only ---- */
-  {id:14, sec:"During Reading", pr:1.5, variants:["SR"],
-    text:"After a teacher-led first reading, the teacher involved learners in an engaging second reading, using a Big Book or enough small copies for each child or pair.",
+  {id:14, sec:"During Second Reading", pr:1.5, variants:["SR"],
+    text:"After a teacher-led first reading, the teacher involved learners in an engaging second reading.",
     short:"Engaging second reading",
+    lookFor:"a Big Book everyone can see — or, if using a small book, a copy for each child or pair",
     yesTitle:"What did the teacher use?",
     yes:["Big Book / enlarged text","Small copies (each child or pair has the book)"],
     yes2Title:"What did the teacher do? (Mark all that apply)",
+    yes2Other:true,
     yes2:["Re-read the book and invited learners to read along","Had learners re-read interesting words, phrases, or sentences","Had learners make sounds or do actions from the story","Moved a pointer under the words"],
     challenges:["No teacher-led first reading took place","A second reading did not take place","Not all learners had a copy or could see the Big Book to follow along","Only part of the story was re-read","The second reading felt a little rushed","Learners were not very involved or had trouble following along","Other"]},
 
-  {id:15, sec:"During Reading", pr:2.7, variants:["SR"],
-    text:"During the second reading, the teacher made the activity accessible to all learners by scaffolding or adjusting it to their reading level.",
-    short:"Scaffolded to reading level",
-    challenges:["The activity may have been a little challenging for some learners","The activity may have been a little easy for some learners","The reading could be adjusted to suit the learners’ level","Some learners seemed to find it harder to follow or join in","Other"]},
+  {id:15, sec:"During Second Reading", pr:2.7, variants:["SR"],
+    text:"The teacher made the reading/activity accessible to all learners by adjusting it to suit their reading abilities.",
+    short:"Adjusted to reading abilities",
+    challenges:["The activity may have been a little challenging for some learners","The activity may have been a little easy for some learners","The reading/activity could be adjusted to suit the learners’ abilities","Some learners seemed to find it harder to follow or join in","Other"]},
 
   {id:6, sec:"After Reading", pr:1.4, variants:["RA","SR"],
     text:"Used questions/activities after reading to support understanding.",
     short:"After-reading activities",
-    yesTitle:"What did you do? (Mark all that apply)",
+    rceOther:true,
+    yesTitle:"What did the teacher do? (Mark all that apply)",
+    yesOther:true,
     yes:["Turn &amp; Talk discussion","Children drew or wrote","Children acted out the story","Practiced a comprehension strategy","Modelled a strategy"],
     rce:[
-      {cat:"Recall", color:"#1565C0", items:["Retold or summarized the story, highlighting key details","Described how characters, events, or ideas relate to one another"]},
-      {cat:"Connect", color:"#2E7D32", items:["Related story ideas to personal experiences, prior knowledge, or familiar situations","Responded to the story in a meaningful way (e.g., connecting to other books or topics)","Used details from the text or illustrations to make simple inferences"]},
-      {cat:"Evaluate", color:"#E65100", items:["Offered opinions or reflections about story elements, theme, message, or artwork","Identified or discussed the author’s intended message","Reflected on what they learned, felt, or would do differently","Distinguished between facts and opinions in the story"]}
+      {cat:"Recall", color:"#1565C0", items:["specific events or details","characters and their actions, decisions, emotions","other story elements (setting, plot, theme)"]},
+      {cat:"Connect", color:"#2E7D32", items:["to personal experiences","with the challenges characters face","by putting self in a character’s place (empathizes, offers suggestions)","to other stories or books","to the community or wider world"]},
+      {cat:"Evaluate", color:"#E65100", items:["characters’ motives","quality of the book (story, art, language)","the author’s intent","others’ reactions to the book","multiple interpretations","how the story relates to their own life"]}
     ],
     challenges:["This step was skipped","Other"]},
 
@@ -349,14 +357,17 @@ const INDICATORS = [
     challenges:["Mostly individual children were called on — limited turn and talk or group responses","Could ask more questions and give more chances for children to respond","Other"]},
 
   {id:13, sec:"Overall", pr:3.3, variants:["RA","SR"],
-    text:"Skillfully used different instructional practices — including well-chosen activities, questions, and prompts — to successfully achieve the lesson goals.",
-    short:"Skillful instructional practices",
-    challenges:["Some activities could connect more clearly to the goals or the story","The flow of the lesson could be smoother","Other"]}
+    text:"Overall, the teacher delivered an engaging, well-organized lesson that held children’s attention and kept them involved in the story.",
+    short:"Engaging, well-organized lesson",
+    yesTitle:"If yes, mark all that apply",
+    yes:["Good transitions","Well-chosen activities","Thoughtful questions and prompts"],
+    challenges:["The flow of the lesson could be smoother","Some activities could connect more clearly to the goals or the story","Other"]}
 ];
 
 const SECTIONS = [
   {name:"Before Reading", icon:"&#128214;", bg:"var(--blue-light)", fg:"var(--blue)"},
   {name:"During Reading", icon:"&#128483;&#65039;", bg:"var(--green-light)", fg:"var(--green)"},
+  {name:"During Second Reading", icon:"&#128257;", bg:"var(--indigo-light)", fg:"var(--indigo)"},
   {name:"After Reading", icon:"&#128172;", bg:"var(--purple-light)", fg:"var(--purple)"},
   {name:"Overall", icon:"&#127775;", bg:"var(--yellow-light)", fg:"var(--yellow)"}
 ];
@@ -400,12 +411,13 @@ function renderObservation(){
   SECTIONS.forEach(sec=>{
     const inds=list.filter(i=>i.sec===sec.name);
     if(inds.length===0) return;
-    html+=`<div class="card"><div class="card-header"><div class="card-icon" style="background:${sec.bg};color:${sec.fg}">${sec.icon}</div><div class="card-header-title">${sec.name}</div></div><div class="card-body">`;
+    const secTitle = (sec.name==="During Reading" && mode==="SR") ? "During First Reading" : sec.name;
+    html+=`<div class="card"><div class="card-header"><div class="card-icon" style="background:${sec.bg};color:${sec.fg}">${sec.icon}</div><div class="card-header-title">${secTitle}</div></div><div class="card-body">`;
     inds.forEach(ind=>{
       num++;
-      const srOnly = ind.variants.length===1 && ind.variants[0]==="SR";
       html+=`<div class="indicator-group">
-        <div class="indicator-label"><span class="indicator-num">${num}</span>${ind.text}${srOnly?'<span class="sr-tag">SHARED READING</span>':''}</div>
+        <div class="indicator-label"><span class="indicator-num">${num}</span>${ind.text}</div>
+        ${ind.lookFor?`<div class="look-for"><span class="look-for-tag">Look for</span>${ind.lookFor}</div>`:''}
         <div class="rating-options">
           <button class="rating-btn" onclick="rate(this,${ind.id},'yes')">&#128077; Yes</button>
           <button class="rating-btn" onclick="rate(this,${ind.id},'no')">&#127793; No / Partially</button>
@@ -421,22 +433,26 @@ function renderObservation(){
 
 function buildYesDropdown(ind){
   if(!ind.yes && !ind.rce) return "";
+  const otherRow=`<div class="yes-check" onclick="this.classList.toggle('checked');var t=this.querySelector('input');if(t)t.style.display=this.classList.contains('checked')?'block':'none'"><div class="yes-check-box">&#10003;</div><div>Other <span style="color:var(--g500);font-weight:400">(optional)</span><input type="text" onclick="event.stopPropagation()" placeholder="Please describe" style="display:none;margin-top:6px;width:100%;font-size:12px;border:1px solid var(--g300);border-radius:6px;padding:6px 8px;box-sizing:border-box;font-family:var(--f)"></div></div>`;
   let inner=`<div class="yes-dropdown" id="yes_${ind.id}">`;
   if(ind.yes){
-    inner+=`<div class="yes-dropdown-title">&#10024; ${ind.yesTitle||"What did you do?"}</div>`;
+    inner+=`<div class="yes-dropdown-title">&#10024; ${ind.yesTitle||"What did the teacher do?"}</div>`;
     ind.yes.forEach(o=>{inner+=`<div class="yes-check" onclick="this.classList.toggle('checked')"><div class="yes-check-box">&#10003;</div><div>${o}</div></div>`;});
+    if(ind.yesOther) inner+=otherRow;
   }
   if(ind.yes2){
     inner+=`<div class="yes-dropdown-title" style="margin-top:10px">&#10024; ${ind.yes2Title}</div>`;
     ind.yes2.forEach(o=>{inner+=`<div class="yes-check" onclick="this.classList.toggle('checked')"><div class="yes-check-box">&#10003;</div><div>${o}</div></div>`;});
+    if(ind.yes2Other) inner+=otherRow;
   }
   if(ind.rce){
-    inner+=`<div class="yes-dropdown-title purple" style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--g200)">&#128261; Did children go deeper?</div>`;
+    inner+=`<div class="yes-dropdown-title purple" style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--g200)">&#128261; The questions or activity asked children to…</div>`;
     ind.rce.forEach(group=>{
       group.items.forEach(it=>{
         inner+=`<div class="yes-check purple" onclick="this.classList.toggle('checked')"><div class="yes-check-box">&#10003;</div><div><span class="rce-badge" style="background:${group.color}">${group.cat}</span>${it}</div></div>`;
       });
     });
+    if(ind.rceOther) inner+=otherRow;
   }
   inner+=`</div>`;
   return inner;
@@ -479,14 +495,10 @@ function buildScreen2(){
   }
   document.getElementById("snapshotBody").innerHTML=body;
 
-  // focus cards: top 2 "still working" by priority
+  // focus cards: top 2 "still working" by priority (sandbox: fall back to top-priority if none flagged)
   const fc=document.getElementById("focusCards");
-  if(working.length===0){
-    fc.innerHTML=`<div class="empty-state"><div class="es-emoji">&#127881;</div><div class="es-title">Nothing flagged to work on</div><div class="es-sub">Every indicator was marked Yes. Celebrate the strengths above with the teacher!</div></div>`;
-    selectedFocus=null;
-    return;
-  }
-  const top2=working.slice(0,2);
+  const pool = working.length ? working : [...list].sort((a,b)=>a.pr-b.pr);
+  const top2=pool.slice(0,2);
   fc.innerHTML=top2.map((w,idx)=>
     `<div class="priority-card" onclick="selectFocus(this,${w.id})"><div class="prio-radio"></div>
       <div class="prio-title">${w.text}</div>
@@ -545,25 +557,19 @@ function buildScreen4(){
 
 /* ---------- Navigation ---------- */
 function nextScreen(){
-  if(currentScreen===1){
-    const rated=activeIndicators().filter(i=>ratings[i.id]).length;
-    if(rated<3){showToast("Please rate a few more indicators");return;}
-    buildScreen2();goToScreen(2);return;
-  }
-  if(currentScreen===2){
-    const working=activeIndicators().filter(i=>ratings[i.id]==="no");
-    if(working.length===0){restart();return;}          // all-yes -> finish
-    if(!selectedFocus){showToast("Please select a focus area");return;}
-    buildScreen3();goToScreen(3);return;
-  }
+  // Sandbox mode: no required fields — advance freely.
+  if(currentScreen===1){ buildScreen2(); goToScreen(2); return; }
+  if(currentScreen===2){ if(!selectedFocus) selectedFocus=defaultFocusId(); buildScreen3(); goToScreen(3); return; }
   if(currentScreen===3){
-    if(selectedSubs.length===0){showToast("Select at least one observation");return;}
-    if(selectedSubs.includes("Other")){
-      otherText=document.getElementById("s3_other_text").value.trim();
-      if(!otherText){showToast("Please describe what you observed");return;}
-    }
-    buildScreen4();goToScreen(4);return;
+    if(selectedSubs.includes("Other")) otherText=(document.getElementById("s3_other_text").value||"").trim();
+    buildScreen4(); goToScreen(4); return;
   }
+}
+function defaultFocusId(){
+  const list=activeIndicators();
+  const working=list.filter(i=>ratings[i.id]==="no").sort((a,b)=>a.pr-b.pr);
+  if(working.length) return working[0].id;
+  return [...list].sort((a,b)=>a.pr-b.pr)[0].id;
 }
 function goBack(){
   if(currentScreen===1){goToScreen(0);return;}   // back to lesson-type picker
@@ -610,8 +616,7 @@ function updateUI(){
   if(currentScreen===0 || currentScreen===4){f.classList.add("hidden");}
   else{
     f.classList.remove("hidden");
-    const working = currentScreen===2 ? activeIndicators().filter(i=>ratings[i.id]==="no").length : 1;
-    const labels={1:"Continue →",2:(working===0?"Finish →":"Continue →"),3:"Save observation →"};
+    const labels={1:"Continue →",2:"Continue →",3:"Save observation →"};
     b.textContent=labels[currentScreen]||"Continue →";
   }
 }
