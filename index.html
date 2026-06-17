@@ -68,6 +68,7 @@
   .indicator-num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--teal);color:white;font-size:9px;font-weight:700;margin-right:6px;vertical-align:middle}
   .look-for{font-size:11.5px;color:var(--g600);line-height:1.45;margin:0 0 10px;padding:7px 11px;background:var(--g50);border-radius:8px;border-left:3px solid var(--teal-mid)}
   .look-for-tag{display:inline-block;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--teal);margin-right:6px}
+  .rce-group-label{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;margin:9px 0 2px}
   .sr-tag{display:inline-block;font-size:8px;font-weight:800;letter-spacing:.4px;color:var(--purple);background:var(--purple-light);border-radius:4px;padding:1px 5px;margin-left:4px;vertical-align:middle}
   .rating-options{display:flex;gap:8px;flex-wrap:wrap}
   .rating-btn{flex:1;min-width:90px;padding:10px 8px;border-radius:var(--rs);border:2px solid var(--g300);background:var(--white);font-size:13px;font-weight:600;cursor:pointer;transition:var(--t);text-align:center;color:var(--g600);display:flex;align-items:center;justify-content:center;gap:6px}
@@ -263,8 +264,8 @@
 
 const INDICATORS = [
   {id:1, sec:"Before Reading", pr:1.3, variants:["RA","SR"],
-    text:"The teacher introduced the book and engaged children before reading.",
-    short:"Introduced book & engaged children",
+    text:"The teacher engaged children before reading to prepare them for the book.",
+    short:"Engaged children before reading",
     yesTitle:"What did the teacher do? (Mark all that apply)",
     yesOther:true,
     yes:["Introduced the book (title, author, illustrator)","Connected the story to children’s experiences","Encouraged predictions","Briefly taught 1–2 challenging vocab words","Explored the cover and end papers"],
@@ -317,7 +318,7 @@ const INDICATORS = [
     rceOther:true,
     yesTitle:"What did the teacher do? (Mark all that apply)",
     yesOther:true,
-    yes:["Turn &amp; Talk discussion","Children drew or wrote","Children acted out the story","Practiced a comprehension strategy","Modelled a strategy"],
+    yes:["Turn &amp; Talk discussion","Children drew or wrote","Children acted out the story"],
     rce:[
       {cat:"Recall", color:"#1565C0", items:["specific events or details","characters and their actions, decisions, emotions","other story elements (setting, plot, theme)"]},
       {cat:"Connect", color:"#2E7D32", items:["to personal experiences","with the challenges characters face","by putting self in a character’s place (empathizes, offers suggestions)","to other stories or books","to the community or wider world"]},
@@ -421,7 +422,7 @@ function renderObservation(){
         <div class="rating-options">
           <button class="rating-btn" onclick="rate(this,${ind.id},'yes')">&#128077; Yes</button>
           <button class="rating-btn" onclick="rate(this,${ind.id},'no')">&#127793; No / Partially</button>
-          ${ind.noPictures?`<button class="rating-btn na" onclick="rate(this,${ind.id},'na')">&#128683; No pictures in this book</button>`:''}
+          ${ind.noPictures&&mode!=="SR"?`<button class="rating-btn na" onclick="rate(this,${ind.id},'na')">&#128683; No pictures in this book</button>`:''}
         </div>
         ${buildYesDropdown(ind)}
       </div>`;
@@ -448,8 +449,9 @@ function buildYesDropdown(ind){
   if(ind.rce){
     inner+=`<div class="yes-dropdown-title purple" style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--g200)">&#128261; The questions or activity asked children to…</div>`;
     ind.rce.forEach(group=>{
+      inner+=`<div class="rce-group-label" style="color:${group.color}">${group.cat}…</div>`;
       group.items.forEach(it=>{
-        inner+=`<div class="yes-check purple" onclick="this.classList.toggle('checked')"><div class="yes-check-box">&#10003;</div><div><span class="rce-badge" style="background:${group.color}">${group.cat}</span>${it}</div></div>`;
+        inner+=`<div class="yes-check purple" onclick="this.classList.toggle('checked')"><div class="yes-check-box">&#10003;</div><div>${it}</div></div>`;
       });
     });
     if(ind.rceOther) inner+=otherRow;
