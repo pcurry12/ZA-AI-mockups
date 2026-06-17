@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ZA Library Coach – Observation (v1)</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --teal:#00796B;--teal-light:#E0F2F1;--teal-mid:#B2DFDB;--teal-dark:#004D40;
+    --orange:#FB8C00;--orange-light:#FFF3E0;
+    --green:#43A047;--green-light:#E8F5E9;
+    --blue:#1976D2;--blue-light:#E3F2FD;
+    --purple:#7B1FA2;--purple-light:#F3E5F5;
+    --indigo:#5C6BC0;--indigo-light:#E8EAF6;
+    --yellow:#F9A825;--yellow-light:#FFFDE7;
+    --g50:#FAFAFA;--g100:#F5F5F5;--g200:#EEEEEE;--g300:#E0E0E0;
+    --g400:#BDBDBD;--g500:#9E9E9E;--g600:#757575;--g800:#424242;--g900:#212121;
+    --white:#FFF;
+    --sh-sm:0 1px 3px rgba(0,0,0,.08);--sh-md:0 4px 12px rgba(0,0,0,.1);--sh-lg:0 8px 24px rgba(0,0,0,.12);
+    --r:12px;--rs:8px;--t:.25s cubic-bezier(.4,0,.2,1);--f:'Nunito',sans-serif;
+  }
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap');
+  html{font-size:16px}
+  body{font-family:var(--f);background:#E8E8E8;display:flex;justify-content:center;align-items:flex-start;min-height:100vh;padding:20px;color:var(--g800);-webkit-font-smoothing:antialiased}
+  .phone{width:375px;min-height:760px;max-height:830px;background:var(--white);border-radius:40px;box-shadow:0 20px 60px rgba(0,0,0,.18),0 0 0 2px #333;overflow:hidden;position:relative;display:flex;flex-direction:column}
+  .status-bar{height:42px;background:var(--teal-dark);display:flex;align-items:center;justify-content:space-between;padding:0 24px;color:white;font-size:13px;font-weight:600;flex-shrink:0}
+  .app-header{background:linear-gradient(135deg,var(--teal),var(--teal-dark));padding:14px 20px;display:flex;align-items:center;gap:12px;flex-shrink:0}
+  .back-btn{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.15);border:none;color:white;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:var(--t);flex-shrink:0}
+  .back-btn:hover{background:rgba(255,255,255,.25)}.back-btn.hidden{visibility:hidden}
+  .header-text{flex:1}.header-title{color:white;font-size:17px;font-weight:700}.header-subtitle{color:rgba(255,255,255,.75);font-size:12px;font-weight:500;margin-top:2px}
+  .header-badge{background:rgba(255,255,255,.2);border-radius:20px;padding:4px 10px;color:white;font-size:11px;font-weight:700;white-space:nowrap}
+  .progress-bar{display:flex;align-items:center;justify-content:center;padding:12px 20px;background:var(--g50);flex-shrink:0;border-bottom:1px solid var(--g200)}
+  .progress-bar.hidden{display:none}
+  .step-dot{width:26px;height:26px;border-radius:50%;background:var(--g300);color:var(--g600);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;transition:var(--t)}
+  .step-dot.active{background:var(--teal);color:white;box-shadow:0 0 0 3px rgba(0,121,107,.2)}
+  .step-dot.completed{background:var(--green);color:white}
+  .step-line{width:34px;height:3px;background:var(--g300);border-radius:2px;transition:var(--t)}.step-line.completed{background:var(--green)}
+  .screen-container{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+  .screen{display:none;padding:16px;animation:fadeIn .35s ease}.screen.active{display:block}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+  /* Landing / mode picker */
+  .landing{padding:24px 18px}
+  .landing-title{font-size:20px;font-weight:800;color:var(--g900);margin-bottom:4px}
+  .landing-sub{font-size:13px;color:var(--g600);line-height:1.5;margin-bottom:20px}
+  .session-bar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--teal-light);border-radius:var(--rs);margin-bottom:18px}
+  .session-avatar{width:36px;height:36px;border-radius:50%;background:var(--teal);color:white;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .session-name{font-size:13px;font-weight:700;color:var(--teal-dark)}.session-detail{font-size:11px;color:var(--g600);margin-top:1px}
+  .mode-label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--g600);margin-bottom:10px}
+  .mode-card{border:2px solid var(--g200);border-radius:16px;padding:18px 16px;margin-bottom:14px;cursor:pointer;transition:var(--t);display:flex;align-items:center;gap:14px;background:var(--white)}
+  .mode-card:hover{border-color:var(--teal);background:var(--teal-light);transform:translateY(-2px);box-shadow:var(--sh-md)}
+  .mode-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0}
+  .mode-ra .mode-icon{background:var(--blue-light)}
+  .mode-sr .mode-icon{background:var(--purple-light)}
+  .mode-card-title{font-size:16px;font-weight:800;color:var(--g900)}
+  .mode-card-sub{font-size:12px;color:var(--g600);margin-top:2px;line-height:1.4}
+  .mode-arrow{margin-left:auto;font-size:22px;color:var(--g400)}
+
+  .card{background:var(--white);border-radius:var(--r);box-shadow:var(--sh-sm);border:1px solid var(--g200);margin-bottom:14px;overflow:hidden}
+  .card-header{padding:12px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--g200)}
+  .card-icon{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+  .card-header-title{font-size:14px;font-weight:700;color:var(--g900)}
+  .card-body{padding:14px 16px}
+
+  .indicator-group{margin-bottom:16px}.indicator-group:last-child{margin-bottom:0}
+  .indicator-label{font-size:13px;font-weight:600;color:var(--g800);margin-bottom:8px;line-height:1.4}
+  .indicator-num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--teal);color:white;font-size:9px;font-weight:700;margin-right:6px;vertical-align:middle}
+  .sr-tag{display:inline-block;font-size:8px;font-weight:800;letter-spacing:.4px;color:var(--purple);background:var(--purple-light);border-radius:4px;padding:1px 5px;margin-left:4px;vertical-align:middle}
+  .rating-options{display:flex;gap:8px;flex-wrap:wrap}
+  .rating-btn{flex:1;min-width:90px;padding:10px 8px;border-radius:var(--rs);border:2px solid var(--g300);background:var(--white);font-size:13px;font-weight:600;cursor:pointer;transition:var(--t);text-align:center;color:var(--g600);display:flex;align-items:center;justify-content:center;gap:6px}
+  .rating-btn:hover{border-color:var(--teal)}
+  .rating-btn.sel-yes{border-color:var(--green);background:var(--green-light);color:#1B5E20}
+  .rating-btn.sel-no{border-color:var(--orange);background:var(--orange-light);color:#E65100}
+  .rating-btn.sel-na{border-color:var(--g400);background:var(--g100);color:var(--g600)}
+  .rating-btn.na{font-size:11px;flex:0 0 100%;min-width:0}
+
+  .yes-dropdown{display:none;padding:10px 14px 4px;border-top:1px dashed var(--g200);margin-top:10px}
+  .yes-dropdown.open{display:block}
+  .yes-dropdown-title{font-size:11px;font-weight:700;color:var(--green);margin-bottom:8px}
+  .yes-dropdown-title.purple{color:var(--purple)}
+  .yes-check{display:flex;align-items:flex-start;gap:8px;padding:6px 0;cursor:pointer;font-size:12px;color:var(--g800);line-height:1.4}
+  .yes-check-box{width:18px;height:18px;border-radius:4px;border:2px solid var(--g300);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:white;margin-top:1px;transition:all .15s}
+  .yes-check.checked .yes-check-box{background:var(--green);border-color:var(--green)}
+  .yes-check.purple.checked .yes-check-box{background:var(--purple);border-color:var(--purple)}
+  .rce-badge{display:inline-block;font-size:9px;font-weight:700;color:white;border-radius:3px;padding:1px 5px;margin-right:4px}
+
+  /* Snapshot (Screen 2) */
+  .snapshot{border-radius:var(--r);overflow:hidden;margin-bottom:14px;border:1px solid var(--g200);box-shadow:var(--sh-sm)}
+  .snapshot-header{background:linear-gradient(135deg,var(--teal),var(--teal-dark));padding:14px 16px;color:white}
+  .snapshot-teacher{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .snapshot-avatar{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.2);color:white;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .snapshot-name{font-size:15px;font-weight:700}.snapshot-detail{font-size:11px;opacity:.85}
+  .snapshot-stats{display:flex;gap:8px}
+  .snapshot-stat{flex:1;background:rgba(255,255,255,.15);border-radius:var(--rs);padding:10px 8px;text-align:center}
+  .snapshot-stat-num{font-size:20px;font-weight:800;line-height:1}
+  .snapshot-stat-label{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;opacity:.85;margin-top:3px}
+  .snapshot-body{background:var(--white);padding:14px 16px}
+  .snapshot-section{margin-bottom:14px}.snapshot-section:last-child{margin-bottom:0}
+  .snapshot-section-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px;display:flex;align-items:center;gap:5px}
+  .snapshot-pill{display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:20px;font-size:11px;font-weight:600;margin-right:5px;margin-bottom:5px}
+  .pill-green{background:var(--green-light);color:#1B5E20}
+  .pill-orange{background:var(--orange-light);color:#BF360C}
+  .pill-grey{background:var(--g100);color:var(--g600)}
+
+  .divider{height:1px;background:var(--g200);margin:16px 0}
+  .section-title{font-size:14px;font-weight:700;color:var(--g900);margin-bottom:4px}
+  .section-sub{font-size:12px;color:var(--g600);margin-bottom:12px;line-height:1.4}
+
+  .priority-card{border:2px solid var(--g200);border-radius:var(--r);padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:var(--t);position:relative;background:var(--white)}
+  .priority-card:hover{border-color:var(--teal-mid)}
+  .priority-card.selected{border-color:var(--teal);background:var(--teal-light);box-shadow:0 0 0 3px rgba(0,121,107,.12)}
+  .prio-radio{width:22px;height:22px;border-radius:50%;border:2px solid var(--g300);position:absolute;top:14px;right:14px;display:flex;align-items:center;justify-content:center;transition:var(--t)}
+  .priority-card.selected .prio-radio{border-color:var(--teal);background:var(--teal)}
+  .priority-card.selected .prio-radio::after{content:'\2713';color:white;font-size:12px;font-weight:700}
+  .prio-tag{display:inline-block;padding:3px 8px;border-radius:12px;font-size:10px;font-weight:700;margin-top:6px}
+  .prio-tag-rec{background:var(--teal-light);color:var(--teal-dark)}
+  .prio-title{font-size:13px;font-weight:700;color:var(--g900);padding-right:30px;margin-bottom:3px}
+  .prio-sub{font-size:11px;color:var(--g600);line-height:1.4}
+
+  .empty-state{text-align:center;padding:26px 18px;background:var(--green-light);border-radius:var(--r);border:1px solid var(--teal-mid)}
+  .empty-state .es-emoji{font-size:40px;margin-bottom:8px}
+  .empty-state .es-title{font-size:16px;font-weight:800;color:#1B5E20;margin-bottom:4px}
+  .empty-state .es-sub{font-size:12px;color:#2E7D32;line-height:1.5}
+
+  /* Screen 3 sub-indicators */
+  .focus-bubble{display:flex;align-items:center;gap:8px;padding:10px 14px;background:linear-gradient(135deg,var(--teal),var(--teal-dark));border-radius:var(--r);margin-bottom:14px;color:white}
+  .focus-bubble-icon{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+  .focus-bubble-text{flex:1;font-size:12px;font-weight:600;line-height:1.35}
+  .focus-bubble-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;opacity:.8}
+  .info-box{padding:12px 14px;border-radius:var(--rs);font-size:12px;line-height:1.5;display:flex;gap:8px;align-items:flex-start;margin-bottom:12px;background:var(--teal-light);color:var(--teal-dark)}
+  .sub-ind-item{display:flex;align-items:flex-start;gap:10px;padding:11px 0;border-bottom:1px solid var(--g100);cursor:pointer}
+  .sub-ind-item:last-child{border-bottom:none}
+  .sub-ind-check{width:22px;height:22px;border-radius:6px;border:2px solid var(--g300);display:flex;align-items:center;justify-content:center;font-size:13px;color:transparent;transition:var(--t);flex-shrink:0;margin-top:1px}
+  .sub-ind-item.checked .sub-ind-check{background:var(--orange);border-color:var(--orange);color:white}
+  .sub-ind-text{font-size:12.5px;color:var(--g800);line-height:1.4}
+  .notes-area{width:100%;border:2px solid var(--g300);border-radius:var(--rs);padding:10px 12px;font-family:var(--f);font-size:13px;resize:vertical;min-height:54px;transition:var(--t);color:var(--g800);line-height:1.5}
+  .notes-area:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 3px rgba(0,121,107,.1)}
+
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 24px;border-radius:var(--r);font-family:var(--f);font-size:15px;font-weight:700;cursor:pointer;transition:var(--t);border:none;width:100%}
+  .btn-primary{background:linear-gradient(135deg,var(--teal),var(--teal-dark));color:white;box-shadow:0 4px 12px rgba(0,121,107,.25)}
+  .btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,121,107,.35)}
+  .btn-primary:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+  .sticky-footer{padding:12px 16px;background:var(--white);border-top:1px solid var(--g200);flex-shrink:0}
+  .sticky-footer.hidden{display:none}
+
+  .toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--g900);color:white;padding:12px 24px;border-radius:30px;font-size:13px;font-weight:600;box-shadow:var(--sh-lg);z-index:999;opacity:0;transition:all .4s cubic-bezier(.4,0,.2,1);white-space:nowrap}
+  .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+  .check-pop{animation:checkPop .4s ease}
+  @keyframes checkPop{0%{transform:scale(0)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
+  .screen-container::-webkit-scrollbar{width:4px}
+  .screen-container::-webkit-scrollbar-thumb{background:var(--g300);border-radius:4px}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar"><span style="font-weight:700">9:41</span><div style="display:flex;gap:6px;align-items:center"><span style="font-size:12px">&#128246;</span><span style="font-size:12px">&#128267;</span></div></div>
+  <div class="app-header">
+    <button class="back-btn hidden" id="backBtn" onclick="goBack()">&#8249;</button>
+    <div class="header-text"><div class="header-title" id="headerTitle">Library Coach</div><div class="header-subtitle" id="headerSubtitle">South Africa</div></div>
+    <div class="header-badge" id="headerBadge">COACH</div>
+  </div>
+  <div class="progress-bar hidden" id="progressBar">
+    <div class="step-dot active" id="dot1">1</div><div class="step-line" id="line1"></div>
+    <div class="step-dot" id="dot2">2</div><div class="step-line" id="line2"></div>
+    <div class="step-dot" id="dot3">3</div>
+  </div>
+
+  <div class="screen-container">
+
+    <!-- ===== SCREEN 0: Lesson-type picker ===== -->
+    <div class="screen active" id="screen0">
+      <div class="landing">
+        <div class="session-bar">
+          <div class="session-avatar">NM</div>
+          <div style="flex:1"><div class="session-name">Ms. Nomvula Mokoena</div><div class="session-detail">Grade 3 &middot; Khanya Primary &middot; Visit #3</div></div>
+        </div>
+        <div class="landing-title">What did you observe today?</div>
+        <div class="landing-sub">Choose the lesson type. This loads the right set of indicators for your observation.</div>
+
+        <div class="mode-label">Select lesson type</div>
+        <div class="mode-card mode-ra" onclick="pickMode('RA')">
+          <div class="mode-icon">&#128214;</div>
+          <div><div class="mode-card-title">Read Aloud</div><div class="mode-card-sub">Teacher reads the story aloud to the class &middot; 13 indicators</div></div>
+          <div class="mode-arrow">&#8250;</div>
+        </div>
+        <div class="mode-card mode-sr" onclick="pickMode('SR')">
+          <div class="mode-icon">&#128218;</div>
+          <div><div class="mode-card-title">Shared Reading</div><div class="mode-card-sub">Includes a teacher-led second reading with Big Book / copies &middot; 15 indicators</div></div>
+          <div class="mode-arrow">&#8250;</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SCREEN 1: Observation ===== -->
+    <div class="screen" id="screen1">
+      <div class="session-bar"><div class="session-avatar">NM</div><div style="flex:1"><div class="session-name">Ms. Nomvula Mokoena</div><div class="session-detail" id="s1_detail">Grade 3 &middot; Khanya Primary</div></div></div>
+      <div id="observationList"></div>
+    </div>
+
+    <!-- ===== SCREEN 2: Snapshot + Pick Focus ===== -->
+    <div class="screen" id="screen2">
+      <div class="snapshot">
+        <div class="snapshot-header">
+          <div class="snapshot-teacher"><div class="snapshot-avatar">NM</div><div><div class="snapshot-name">Ms. Nomvula Mokoena</div><div class="snapshot-detail" id="s2_detail">Grade 3 &middot; Khanya Primary &middot; Visit #3</div></div></div>
+          <div class="snapshot-stats" id="snapshotStats"></div>
+        </div>
+        <div class="snapshot-body" id="snapshotBody"></div>
+      </div>
+      <div class="divider"></div>
+      <div class="section-title">Select your focus</div>
+      <div class="section-sub">Choose one area to discuss with the teacher. Ordered by priority.</div>
+      <div id="focusCards"></div>
+    </div>
+
+    <!-- ===== SCREEN 3: What did you notice? ===== -->
+    <div class="screen" id="screen3">
+      <div class="focus-bubble"><div class="focus-bubble-icon">&#127919;</div><div class="focus-bubble-text"><div class="focus-bubble-label">Your focus</div><span id="fb3_text"></span></div></div>
+      <div class="info-box"><span>&#128204;</span><div id="s3_header"></div></div>
+      <div class="card"><div class="card-body" id="s3_sublist"></div></div>
+      <div id="s3_other_box" style="display:none">
+        <div class="card"><div class="card-body">
+          <div style="font-size:12px;font-weight:700;color:var(--orange);margin-bottom:6px">Please describe what got in the way <span style="color:#E53935">*</span></div>
+          <textarea class="notes-area" id="s3_other_text" placeholder="e.g., Teacher seemed rushed and skipped over the dialogue..."></textarea>
+        </div></div>
+      </div>
+    </div>
+
+    <!-- ===== SCREEN 4: Done (lightweight close) ===== -->
+    <div class="screen" id="screen4">
+      <div style="text-align:center;padding:30px 0 16px">
+        <div style="width:72px;height:72px;border-radius:50%;background:var(--green-light);display:inline-flex;align-items:center;justify-content:center;font-size:36px;margin-bottom:14px" class="check-pop">&#9989;</div>
+        <div style="font-size:18px;font-weight:800;color:var(--g900);margin-bottom:6px">Observation saved</div>
+        <div style="font-size:13px;color:var(--g600);line-height:1.5">Focus captured for <strong style="color:var(--teal-dark)">Ms. Nomvula Mokoena</strong>.<br>Next: the conversation plan (coming in a later screen).</div>
+      </div>
+      <div class="card"><div class="card-header"><div class="card-icon" style="background:var(--teal-light);color:var(--teal)">&#128203;</div><div class="card-header-title">Summary</div></div>
+        <div class="card-body">
+          <div style="font-size:12px;font-weight:700;color:var(--teal);margin-bottom:6px">Lesson type</div>
+          <div style="font-size:13px;color:var(--g800);margin-bottom:12px" id="s4_mode"></div>
+          <div style="font-size:12px;font-weight:700;color:var(--orange);margin-bottom:6px">Focus</div>
+          <div style="font-size:13px;color:var(--g800);margin-bottom:12px" id="s4_focus"></div>
+          <div style="font-size:12px;font-weight:700;color:var(--g600);margin-bottom:6px">What you noticed</div>
+          <div style="font-size:13px;color:var(--g800);line-height:1.6" id="s4_notes"></div>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="restart()">Start another observation</button>
+    </div>
+
+  </div>
+
+  <div class="sticky-footer hidden" id="stickyFooter"><button class="btn btn-primary" id="nextBtn" onclick="nextScreen()">Continue &#8594;</button></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   ZA Library Coach – Observation mockup (v1)
+   Source: ZA_StepAI_Lib_CoachIndicators_Draft.docx
+   Variants: RA = Read Aloud, SR = Shared Reading
+   ============================================================ */
+
+const INDICATORS = [
+  {id:1, sec:"Before Reading", pr:1.3, variants:["RA","SR"],
+    text:"The teacher engaged children before reading.",
+    short:"Engaged children before reading",
+    yesTitle:"What did you do? (Mark all that apply)",
+    yes:["Introduced the book (title, author, illustrator)","Connected the story to children’s experiences","Encouraged predictions","Explored the cover and end papers"],
+    challenges:["This step was skipped","Other"]},
+
+  {id:2, sec:"During Reading", pr:1.1, variants:["RA","SR"],
+    text:"Reads aloud clearly, accurately and at an appropriate pace so children can hear and understand.",
+    short:"Clear, well-paced reading",
+    challenges:["Voice could be a bit clearer or louder","Read a little too quickly","Read a little too slowly","Some words could be pronounced more clearly","Volume, pace, or tone could be adjusted so children can follow more easily","Other"],
+    srChallenges:["Pace was too quick for learners to read along"]},
+
+  {id:3, sec:"During Reading", pr:2.1, variants:["RA","SR"],
+    text:"Reads aloud expressively, using eye contact, gestures, and/or body language.",
+    short:"Expressive reading",
+    challenges:["Voice could use more expression during reading","Could make more eye contact with students during reading","Could use more gestures and facial expressions during reading","Non-verbal communication could better match the story","Other"]},
+
+  {id:4, sec:"During Reading", pr:2.6, variants:["RA","SR"],
+    text:"Used short interactions during reading to support comprehension.",
+    short:"Interactions during reading",
+    yesTitle:"What did you do? (Mark all that apply)",
+    yes:["Explained important words or ideas","Asked children to think or respond to the story or their predictions","Used pauses, page turns, or pictures to build interest","Showed how pictures and book features help tell the story"],
+    challenges:["This step was skipped","Other"]},
+
+  {id:5, sec:"During Reading", pr:3.1, variants:["RA","SR"],
+    text:"Kept interactions short so the story flowed smoothly.",
+    short:"Kept the story flowing",
+    challenges:["Pauses were more frequent than needed","Talking during interactions ran a bit long","Students seemed to lose focus","Instructions or questions were repeated more than needed","It was hard to get back to the story","Other"]},
+
+  /* ---- Shared Reading only ---- */
+  {id:14, sec:"During Reading", pr:1.5, variants:["SR"],
+    text:"After a teacher-led first reading, the teacher involved learners in an engaging second reading, using a Big Book or enough small copies for each child or pair.",
+    short:"Engaging second reading",
+    yesTitle:"What did the teacher use?",
+    yes:["Big Book / enlarged text","Small copies (each child or pair has the book)"],
+    yes2Title:"What did the teacher do? (Mark all that apply)",
+    yes2:["Re-read the book and invited learners to read along","Had learners re-read interesting words, phrases, or sentences","Had learners make sounds or do actions from the story","Moved a pointer under the words"],
+    challenges:["No teacher-led first reading took place","A second reading did not take place","Not all learners had a copy or could see the Big Book to follow along","Only part of the story was re-read","The second reading felt a little rushed","Learners were not very involved or had trouble following along","Other"]},
+
+  {id:15, sec:"During Reading", pr:2.7, variants:["SR"],
+    text:"During the second reading, the teacher made the activity accessible to all learners by scaffolding or adjusting it to their reading level.",
+    short:"Scaffolded to reading level",
+    challenges:["The activity may have been a little challenging for some learners","The activity may have been a little easy for some learners","The reading could be adjusted to suit the learners’ level","Some learners seemed to find it harder to follow or join in","Other"]},
+
+  {id:6, sec:"After Reading", pr:1.4, variants:["RA","SR"],
+    text:"Used questions/activities after reading to support understanding.",
+    short:"After-reading activities",
+    yesTitle:"What did you do? (Mark all that apply)",
+    yes:["Turn &amp; Talk discussion","Children drew or wrote","Children acted out the story","Practiced a comprehension strategy","Modelled a strategy"],
+    rce:[
+      {cat:"Recall", color:"#1565C0", items:["Retold or summarized the story, highlighting key details","Described how characters, events, or ideas relate to one another"]},
+      {cat:"Connect", color:"#2E7D32", items:["Related story ideas to personal experiences, prior knowledge, or familiar situations","Responded to the story in a meaningful way (e.g., connecting to other books or topics)","Used details from the text or illustrations to make simple inferences"]},
+      {cat:"Evaluate", color:"#E65100", items:["Offered opinions or reflections about story elements, theme, message, or artwork","Identified or discussed the author’s intended message","Reflected on what they learned, felt, or would do differently","Distinguished between facts and opinions in the story"]}
+    ],
+    challenges:["This step was skipped","Other"]},
+
+  {id:7, sec:"Overall", pr:2.5, variants:["RA","SR"],
+    text:"The teacher quickly settled the class.",
+    short:"Settled the class",
+    challenges:["The class took longer than usual to settle","Other"]},
+
+  {id:8, sec:"Overall", pr:1.2, variants:["RA","SR"], noPictures:true,
+    text:"The teacher showed all pictures from the book.",
+    short:"Showed all pictures",
+    challenges:["Book was not turned towards students","Some students could not see","Other"],
+    srChallenges:["Not all learners could see the enlarged text / Big Book"]},
+
+  {id:9, sec:"Overall", pr:2.3, variants:["RA","SR"],
+    text:"Encourages and maintains student attention and a positive environment throughout the lesson.",
+    short:"Attention & positive environment",
+    challenges:["Some students remained off-task","It was hard to manage noise","Instructions could be clearer","Could ask more questions to students","Used a response that may have discouraged student participation","Other"]},
+
+  {id:10, sec:"Overall", pr:2.4, variants:["RA","SR"],
+    text:"Gives students adequate thinking time before inviting responses.",
+    short:"Adequate thinking time",
+    challenges:["Could give more time for students to think","Some questions were answered before students could respond","The discussion felt rushed at times or some responses were skipped","Other"]},
+
+  {id:11, sec:"Overall", pr:3.2, variants:["RA","SR"],
+    text:"Includes open-ended questions, valuing all student ideas without judgment.",
+    short:"Open-ended questions",
+    challenges:["Could ask more open-ended questions","Could ask more follow-up questions","Certain answers seemed to be favored over others","Some student responses came across as ‘right’ or ‘wrong’","Other"]},
+
+  {id:12, sec:"Overall", pr:2.2, variants:["RA","SR"],
+    text:"Gives all children opportunities to participate.",
+    short:"Opportunities to participate",
+    challenges:["Mostly individual children were called on — limited turn and talk or group responses","Could ask more questions and give more chances for children to respond","Other"]},
+
+  {id:13, sec:"Overall", pr:3.3, variants:["RA","SR"],
+    text:"Skillfully used different instructional practices — including well-chosen activities, questions, and prompts — to successfully achieve the lesson goals.",
+    short:"Skillful instructional practices",
+    challenges:["Some activities could connect more clearly to the goals or the story","The flow of the lesson could be smoother","Other"]}
+];
+
+const SECTIONS = [
+  {name:"Before Reading", icon:"&#128214;", bg:"var(--blue-light)", fg:"var(--blue)"},
+  {name:"During Reading", icon:"&#128483;&#65039;", bg:"var(--green-light)", fg:"var(--green)"},
+  {name:"After Reading", icon:"&#128172;", bg:"var(--purple-light)", fg:"var(--purple)"},
+  {name:"Overall", icon:"&#127775;", bg:"var(--yellow-light)", fg:"var(--yellow)"}
+];
+
+let mode=null;            // "RA" or "SR"
+let currentScreen=0;
+let ratings={};           // id -> "yes" | "no" | "na"
+let selectedFocus=null;   // indicator id
+let selectedSubs=[];      // chosen challenge texts
+let otherText="";
+
+/* indicators active for the chosen mode, in display order */
+function activeIndicators(){
+  return INDICATORS.filter(i=>i.variants.includes(mode));
+}
+function indById(id){return INDICATORS.find(i=>i.id===id);}
+/* mode-aware challenge list (adds SR-specific challenges before "Other") */
+function challengesFor(ind){
+  let list=[...ind.challenges];
+  if(mode==="SR" && ind.srChallenges){
+    const oi=list.indexOf("Other");
+    const extra=ind.srChallenges;
+    if(oi>=0) list.splice(oi,0,...extra); else list.push(...extra);
+  }
+  return list;
+}
+
+/* ---------- Build Screen 1 ---------- */
+function pickMode(m){
+  mode=m;
+  ratings={};selectedFocus=null;selectedSubs=[];otherText="";
+  document.getElementById("headerBadge").textContent = m==="RA" ? "READ ALOUD" : "SHARED READING";
+  renderObservation();
+  goToScreen(1);
+}
+
+function renderObservation(){
+  const list=activeIndicators();
+  const host=document.getElementById("observationList");
+  let html="", num=0;
+  SECTIONS.forEach(sec=>{
+    const inds=list.filter(i=>i.sec===sec.name);
+    if(inds.length===0) return;
+    html+=`<div class="card"><div class="card-header"><div class="card-icon" style="background:${sec.bg};color:${sec.fg}">${sec.icon}</div><div class="card-header-title">${sec.name}</div></div><div class="card-body">`;
+    inds.forEach(ind=>{
+      num++;
+      const srOnly = ind.variants.length===1 && ind.variants[0]==="SR";
+      html+=`<div class="indicator-group">
+        <div class="indicator-label"><span class="indicator-num">${num}</span>${ind.text}${srOnly?'<span class="sr-tag">SHARED READING</span>':''}</div>
+        <div class="rating-options">
+          <button class="rating-btn" onclick="rate(this,${ind.id},'yes')">&#128077; Yes</button>
+          <button class="rating-btn" onclick="rate(this,${ind.id},'no')">&#127793; No / Partially</button>
+          ${ind.noPictures?`<button class="rating-btn na" onclick="rate(this,${ind.id},'na')">&#128683; No pictures in this book</button>`:''}
+        </div>
+        ${buildYesDropdown(ind)}
+      </div>`;
+    });
+    html+=`</div></div>`;
+  });
+  host.innerHTML=html;
+}
+
+function buildYesDropdown(ind){
+  if(!ind.yes && !ind.rce) return "";
+  let inner=`<div class="yes-dropdown" id="yes_${ind.id}">`;
+  if(ind.yes){
+    inner+=`<div class="yes-dropdown-title">&#10024; ${ind.yesTitle||"What did you do?"}</div>`;
+    ind.yes.forEach(o=>{inner+=`<div class="yes-check" onclick="this.classList.toggle('checked')"><div class="yes-check-box">&#10003;</div><div>${o}</div></div>`;});
+  }
+  if(ind.yes2){
+    inner+=`<div class="yes-dropdown-title" style="margin-top:10px">&#10024; ${ind.yes2Title}</div>`;
+    ind.yes2.forEach(o=>{inner+=`<div class="yes-check" onclick="this.classList.toggle('checked')"><div class="yes-check-box">&#10003;</div><div>${o}</div></div>`;});
+  }
+  if(ind.rce){
+    inner+=`<div class="yes-dropdown-title purple" style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--g200)">&#128261; Did children go deeper?</div>`;
+    ind.rce.forEach(group=>{
+      group.items.forEach(it=>{
+        inner+=`<div class="yes-check purple" onclick="this.classList.toggle('checked')"><div class="yes-check-box">&#10003;</div><div><span class="rce-badge" style="background:${group.color}">${group.cat}</span>${it}</div></div>`;
+      });
+    });
+  }
+  inner+=`</div>`;
+  return inner;
+}
+
+function rate(btn,id,val){
+  btn.parentElement.querySelectorAll(".rating-btn").forEach(b=>b.classList.remove("sel-yes","sel-no","sel-na"));
+  btn.classList.add(val==="yes"?"sel-yes":val==="no"?"sel-no":"sel-na");
+  ratings[id]=val;
+  const drop=document.getElementById("yes_"+id);
+  if(drop) drop.classList.toggle("open", val==="yes");
+}
+
+/* ---------- Screen 2: snapshot + focus ---------- */
+function buildScreen2(){
+  const list=activeIndicators();
+  const strengths=list.filter(i=>ratings[i.id]==="yes");
+  const working=list.filter(i=>ratings[i.id]==="no").sort((a,b)=>a.pr-b.pr);
+
+  // stats
+  document.getElementById("snapshotStats").innerHTML=
+    `<div class="snapshot-stat"><div class="snapshot-stat-num">${strengths.length}</div><div class="snapshot-stat-label">Strengths</div></div>
+     <div class="snapshot-stat"><div class="snapshot-stat-num">${working.length}</div><div class="snapshot-stat-label">To grow</div></div>
+     <div class="snapshot-stat"><div class="snapshot-stat-num">${list.length}</div><div class="snapshot-stat-label">Indicators</div></div>`;
+
+  // body pills (this is what was missing in the VN v6 build)
+  let body="";
+  if(strengths.length){
+    body+=`<div class="snapshot-section"><div class="snapshot-section-label" style="color:#1B5E20">&#128170; What went well</div>`;
+    body+=strengths.map(i=>`<span class="snapshot-pill pill-green">${i.short}</span>`).join("");
+    body+=`</div>`;
+  }
+  if(working.length){
+    body+=`<div class="snapshot-section"><div class="snapshot-section-label" style="color:#BF360C">&#127793; Still working on</div>`;
+    body+=working.map(i=>`<span class="snapshot-pill pill-orange">${i.short}</span>`).join("");
+    body+=`</div>`;
+  }
+  if(!strengths.length && !working.length){
+    body=`<div style="font-size:12px;color:var(--g600)">No indicators rated yet.</div>`;
+  }
+  document.getElementById("snapshotBody").innerHTML=body;
+
+  // focus cards: top 2 "still working" by priority
+  const fc=document.getElementById("focusCards");
+  if(working.length===0){
+    fc.innerHTML=`<div class="empty-state"><div class="es-emoji">&#127881;</div><div class="es-title">Nothing flagged to work on</div><div class="es-sub">Every indicator was marked Yes. Celebrate the strengths above with the teacher!</div></div>`;
+    selectedFocus=null;
+    return;
+  }
+  const top2=working.slice(0,2);
+  fc.innerHTML=top2.map((w,idx)=>
+    `<div class="priority-card" onclick="selectFocus(this,${w.id})"><div class="prio-radio"></div>
+      <div class="prio-title">${w.text}</div>
+      <div class="prio-sub">${w.sec}</div>
+      ${idx===0?'<span class="prio-tag prio-tag-rec">&#11088; Recommended</span>':''}
+    </div>`).join("");
+  selectedFocus=null;
+}
+
+function selectFocus(card,id){
+  document.querySelectorAll(".priority-card").forEach(c=>c.classList.remove("selected"));
+  card.classList.add("selected");
+  selectedFocus=id;
+}
+
+/* ---------- Screen 3: sub-indicators ---------- */
+function buildScreen3(){
+  const ind=indById(selectedFocus);
+  document.getElementById("fb3_text").textContent=ind.short;
+  document.getElementById("s3_header").innerHTML=`You marked <strong>“No / Partially”</strong> for <strong>${ind.short}</strong>. What did you observe? Select up to 2.`;
+  document.getElementById("s3_other_box").style.display="none";
+  selectedSubs=[];otherText="";
+  const list=document.getElementById("s3_sublist");
+  list.innerHTML="";
+  challengesFor(ind).forEach(text=>{
+    const div=document.createElement("div");
+    div.className="sub-ind-item";
+    div.innerHTML=`<div class="sub-ind-check">&#10003;</div><div class="sub-ind-text">${text}</div>`;
+    div.onclick=function(){
+      const isOther=(text==="Other");
+      if(this.classList.contains("checked")){
+        this.classList.remove("checked");
+        selectedSubs=selectedSubs.filter(s=>s!==text);
+        if(isOther) document.getElementById("s3_other_box").style.display="none";
+      }else{
+        const nonOther=selectedSubs.filter(s=>s!=="Other").length;
+        if(!isOther && nonOther>=2){showToast("Maximum 2 selections");return;}
+        this.classList.add("checked");
+        selectedSubs.push(text);
+        if(isOther) document.getElementById("s3_other_box").style.display="block";
+      }
+    };
+    list.appendChild(div);
+  });
+}
+
+/* ---------- Screen 4: done ---------- */
+function buildScreen4(){
+  const ind=indById(selectedFocus);
+  document.getElementById("s4_mode").textContent = mode==="RA"?"Read Aloud":"Shared Reading";
+  document.getElementById("s4_focus").textContent = ind?ind.text:"—";
+  const notes=selectedSubs.filter(s=>s!=="Other").map(s=>"• "+s);
+  if(selectedSubs.includes("Other")&&otherText) notes.push("• "+otherText);
+  document.getElementById("s4_notes").innerHTML = notes.length?notes.join("<br>"):"—";
+}
+
+/* ---------- Navigation ---------- */
+function nextScreen(){
+  if(currentScreen===1){
+    const rated=activeIndicators().filter(i=>ratings[i.id]).length;
+    if(rated<3){showToast("Please rate a few more indicators");return;}
+    buildScreen2();goToScreen(2);return;
+  }
+  if(currentScreen===2){
+    const working=activeIndicators().filter(i=>ratings[i.id]==="no");
+    if(working.length===0){restart();return;}          // all-yes -> finish
+    if(!selectedFocus){showToast("Please select a focus area");return;}
+    buildScreen3();goToScreen(3);return;
+  }
+  if(currentScreen===3){
+    if(selectedSubs.length===0){showToast("Select at least one observation");return;}
+    if(selectedSubs.includes("Other")){
+      otherText=document.getElementById("s3_other_text").value.trim();
+      if(!otherText){showToast("Please describe what you observed");return;}
+    }
+    buildScreen4();goToScreen(4);return;
+  }
+}
+function goBack(){
+  if(currentScreen===1){goToScreen(0);return;}   // back to lesson-type picker
+  if(currentScreen>1) goToScreen(currentScreen-1);
+}
+function goToScreen(n){
+  document.getElementById("screen"+currentScreen).classList.remove("active");
+  currentScreen=n;
+  document.getElementById("screen"+n).classList.add("active");
+  document.querySelector(".screen-container").scrollTop=0;
+  updateUI();
+}
+function updateUI(){
+  const titles=[
+    ["Library Coach","South Africa"],
+    ["Coach Observation","Rate each indicator"],
+    ["Feedback Prep","Review & pick focus"],
+    ["What did you notice?","Select observations"],
+    ["Done","Observation saved"]
+  ];
+  document.getElementById("headerTitle").textContent=titles[currentScreen][0];
+  document.getElementById("headerSubtitle").textContent=titles[currentScreen][1];
+  document.getElementById("backBtn").classList.toggle("hidden",currentScreen===0);
+  document.getElementById("headerBadge").style.display = currentScreen===0 ? "none":"inline-block";
+
+  // progress dots only on screens 1-3
+  const pb=document.getElementById("progressBar");
+  if(currentScreen>=1 && currentScreen<=3){
+    pb.classList.remove("hidden");
+    for(let i=1;i<=3;i++){
+      const d=document.getElementById("dot"+i);
+      d.classList.remove("active","completed");
+      if(i===currentScreen){d.classList.add("active");d.textContent=i;}
+      else if(i<currentScreen){d.classList.add("completed");d.textContent="✓";}
+      else d.textContent=i;
+    }
+    for(let i=1;i<=2;i++) document.getElementById("line"+i).classList.toggle("completed",i<currentScreen);
+  }else{
+    pb.classList.add("hidden");
+  }
+
+  // footer
+  const f=document.getElementById("stickyFooter"), b=document.getElementById("nextBtn");
+  if(currentScreen===0 || currentScreen===4){f.classList.add("hidden");}
+  else{
+    f.classList.remove("hidden");
+    const working = currentScreen===2 ? activeIndicators().filter(i=>ratings[i.id]==="no").length : 1;
+    const labels={1:"Continue →",2:(working===0?"Finish →":"Continue →"),3:"Save observation →"};
+    b.textContent=labels[currentScreen]||"Continue →";
+  }
+}
+function restart(){
+  mode=null;ratings={};selectedFocus=null;selectedSubs=[];otherText="";
+  goToScreen(0);
+  showToast("Ready for a new observation");
+}
+function showToast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200);}
+
+updateUI();
+</script>
+</body>
+</html>
