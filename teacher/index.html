@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Read-Aloud Reflection — Teacher App (mockup)</title>
+<style>
+  :root{
+    --green:#2f9e6f; --green-dk:#1f7a54; --green-soft:#e7f4ee; --green-line:#cfe7db;
+    --gold:#e8b04b; --gold-dk:#c98a2e; --gold-soft:#fcf3df;
+    --ink:#1f2a37; --muted:#6b7280; --line:#e8edeb; --bg:#eaf0ee; --card:#ffffff;
+    --no:#e07a6b; --sky:#3d7fb0;
+    --shadow:0 8px 24px rgba(31,42,55,.10);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:linear-gradient(160deg,#dfe9e5,#eef3f1);color:var(--ink);
+    min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 12px}
+  .phone{width:390px;max-width:100%;height:800px;max-height:94vh;background:var(--bg);border-radius:38px;
+    box-shadow:0 24px 60px rgba(31,42,55,.28);overflow:hidden;position:relative;border:10px solid #11221b}
+  .screen{position:absolute;inset:0;display:none;flex-direction:column;overflow:hidden}
+  .screen.active{display:flex}
+  .scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .scroll::-webkit-scrollbar{width:0}
+
+  /* top bar */
+  .bar{padding:16px 18px 14px;display:flex;align-items:center;gap:12px;background:var(--card);
+    border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  .bar h1{font-size:17px;margin:0;font-weight:700;letter-spacing:-.2px}
+  .bar .sub{font-size:12px;color:var(--muted);margin-top:1px}
+  .chip{margin-left:auto;font-size:11px;font-weight:700;color:var(--green-dk);background:var(--green-soft);
+    border:1px solid var(--green-line);padding:5px 9px;border-radius:999px;white-space:nowrap}
+  .iconbtn{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:#fff;display:flex;
+    align-items:center;justify-content:center;cursor:pointer;color:var(--ink);flex:0 0 auto}
+  .iconbtn:active{background:#f3f6f5}
+
+  /* journey */
+  .jhead{padding:18px 18px 6px}
+  .progcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+  .progtop{display:flex;align-items:center;gap:14px}
+  .ring{--p:25;width:58px;height:58px;border-radius:50%;flex:0 0 auto;
+    background:conic-gradient(var(--green) calc(var(--p)*1%), #e7ece9 0);display:flex;align-items:center;justify-content:center}
+  .ring span{width:44px;height:44px;border-radius:50%;background:#fff;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;font-weight:800;font-size:15px;line-height:1}
+  .ring small{font-size:8px;color:var(--muted);font-weight:600}
+  .progmeta{flex:1}
+  .progmeta .t{font-weight:700;font-size:15px}
+  .progmeta .d{font-size:12px;color:var(--muted);margin-top:2px}
+  .xp{display:flex;align-items:center;gap:6px;margin-top:9px;font-size:12px;color:var(--gold-dk);font-weight:700}
+  .xpbar{height:7px;background:#eef1ef;border-radius:99px;overflow:hidden;flex:1}
+  .xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-dk));border-radius:99px;transition:width .5s}
+
+  .seclabel{font-size:12px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);
+    padding:20px 20px 8px}
+  .path{padding:0 18px 8px;position:relative}
+  .node{display:flex;gap:14px;align-items:stretch;position:relative;padding-bottom:14px}
+  .rail{position:absolute;left:45px;top:8px;bottom:-6px;width:3px;background:#d8e2dd;border-radius:9px;z-index:0}
+  .node:last-child .rail{display:none}
+  .medwrap{position:relative;z-index:1;flex:0 0 auto}
+  .blockcard{flex:1;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 14px;
+    box-shadow:0 3px 10px rgba(31,42,55,.06);cursor:pointer;display:flex;align-items:center;gap:10px;transition:transform .08s}
+  .blockcard:active{transform:scale(.985)}
+  .blockcard.current{border-color:var(--green);box-shadow:0 0 0 2px var(--green-soft),0 3px 10px rgba(31,42,55,.06)}
+  .bc-main{flex:1;min-width:0}
+  .bc-main .nm{font-weight:700;font-size:14.5px;line-height:1.2}
+  .bc-main .sb{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.25}
+  .pill{font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:999px;white-space:nowrap;flex:0 0 auto}
+  .pill.start{background:var(--green);color:#fff}
+  .pill.cont{background:var(--green-soft);color:var(--green-dk);border:1px solid var(--green-line)}
+  .pill.done{background:var(--gold-soft);color:var(--gold-dk);border:1px solid #f0deb4}
+
+  /* medallion */
+  .med{width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;
+    background:#eceeed;color:#aab4af;border:3px solid #fff;box-shadow:0 2px 8px rgba(31,42,55,.12)}
+  .med.on{background:radial-gradient(circle at 32% 28%,#ffe6a8,var(--gold) 70%);color:#7a541a;
+    box-shadow:0 4px 14px rgba(201,138,46,.45)}
+  .med.cur{background:var(--green-soft);color:var(--green-dk);border-color:var(--green)}
+  .med svg{width:30px;height:30px}
+  .med .tick{position:absolute;right:-3px;bottom:-3px;width:22px;height:22px;border-radius:50%;background:var(--green);
+    border:2px solid #fff;display:flex;align-items:center;justify-content:center;color:#fff}
+  .med .tick svg{width:12px;height:12px}
+  .med.big{width:120px;height:120px;border:5px solid #fff}
+  .med.big svg{width:60px;height:60px}
+
+  .ribbon{display:flex;gap:8px;padding:6px 20px 22px;flex-wrap:wrap}
+  .rb{display:flex;flex-direction:column;align-items:center;gap:5px;width:72px}
+  .rb .med{width:46px;height:46px}.rb .med svg{width:22px;height:22px}
+  .rb .lab{font-size:10px;font-weight:700;text-align:center;color:var(--muted);line-height:1.15}
+  .rb.on .lab{color:var(--gold-dk)}
+
+  .infocard{margin:4px 18px 22px;background:#fbfdfc;border:1px dashed var(--green-line);border-radius:14px;padding:13px 14px;
+    display:flex;gap:11px;align-items:flex-start}
+  .infocard .ic{color:var(--green);flex:0 0 auto;margin-top:1px}
+  .infocard .tt{font-size:13px;font-weight:700}
+  .infocard .dd{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.4}
+
+  /* block screen */
+  .bhero{padding:16px 18px;background:linear-gradient(135deg,var(--green),var(--green-dk));color:#fff}
+  .bhero .row{display:flex;align-items:center;gap:13px}
+  .bhero .med{border-color:rgba(255,255,255,.5);background:rgba(255,255,255,.16);color:#fff;box-shadow:none;width:54px;height:54px}
+  .bhero .med svg{width:27px;height:27px}
+  .bhero .nm{font-weight:800;font-size:18px;letter-spacing:-.3px}
+  .bhero .mt{font-size:12px;opacity:.9;margin-top:2px}
+  .bhero .sb{font-size:12.5px;opacity:.92;margin-top:10px;line-height:1.35}
+
+  .srtog{margin:14px 18px 4px;background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:12px 14px;display:flex;align-items:center;gap:12px}
+  .srtog .ti{font-weight:700;font-size:13.5px}
+  .srtog .de{font-size:11.5px;color:var(--muted);margin-top:2px}
+  .switch{margin-left:auto;width:46px;height:27px;border-radius:99px;background:#d7ddda;position:relative;cursor:pointer;
+    transition:background .2s;flex:0 0 auto}
+  .switch i{position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;
+    box-shadow:0 1px 3px rgba(0,0,0,.2);transition:left .2s}
+  .switch.on{background:var(--green)} .switch.on i{left:22px}
+  .levelseg{display:flex;gap:4px;margin:14px 18px 2px;background:#e7ece9;border-radius:13px;padding:4px}
+  .levelseg .seg{flex:1;padding:10px;border:none;background:transparent;border-radius:10px;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer}
+  .levelseg .seg.active{background:#fff;color:var(--green-dk);box-shadow:0 1px 4px rgba(31,42,55,.14)}
+  .levelseg .seg[data-l="a"].active{color:var(--gold-dk)}
+  .bprog{display:flex;align-items:center;gap:8px;margin-top:9px}
+  .pips{display:inline-flex;gap:5px}
+  .pip{width:9px;height:9px;border-radius:50%;background:#d8e0dc;display:inline-block}
+  .pip.on{background:var(--gold)}
+  .pc{font-size:11px;font-weight:700;color:var(--muted)}
+  .bsess{display:flex;align-items:center;gap:9px;margin-top:11px;font-size:12px;font-weight:700}
+  .bsess .pip{background:rgba(255,255,255,.4)} .bsess .pip.on{background:#fff}
+  .bigpips{display:flex;gap:9px;justify-content:center;margin-top:14px;z-index:2}
+  .bigpips .pip{width:13px;height:13px}
+
+  .grouphd{display:flex;align-items:center;gap:8px;padding:18px 20px 6px}
+  .grouphd .h{font-size:12px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)}
+  .grouphd .ln{flex:1;height:1px;background:var(--line)}
+
+  .item{margin:8px 16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 2px 8px rgba(31,42,55,.05)}
+  .item .tags{display:flex;gap:6px;margin-bottom:7px;flex-wrap:wrap}
+  .tag{font-size:10px;font-weight:800;letter-spacing:.3px;text-transform:uppercase;padding:3px 8px;border-radius:6px}
+  .tag.sec{background:#eef4f8;color:var(--sky)}
+  .tag.fnd{background:var(--green-soft);color:var(--green-dk)}
+  .tag.alw{background:var(--gold-soft);color:var(--gold-dk)}
+  .tag.sr{background:#f0ecf8;color:#7a5bb0}
+  .item .con{font-size:11.5px;color:var(--muted);font-weight:700;margin-bottom:3px}
+  .item .stmt{font-size:14.5px;line-height:1.4;font-weight:500}
+  .yn{display:flex;gap:9px;margin-top:12px}
+  .yn button{flex:1;padding:10px;border-radius:11px;border:1.5px solid var(--line);background:#fff;font-size:13.5px;
+    font-weight:700;cursor:pointer;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:6px}
+  .yn button.y.sel{background:var(--green-soft);border-color:var(--green);color:var(--green-dk)}
+  .yn button.n.sel{background:#fdeeeb;border-color:var(--no);color:#b4503f}
+  .drop{margin-top:12px;border-top:1px dashed var(--line);padding-top:11px;display:none}
+  .drop.show{display:block;animation:fade .2s}
+  @keyframes fade{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+  .drop .q{font-size:12px;font-weight:700;color:var(--ink);margin-bottom:8px}
+  .opt{display:flex;align-items:center;gap:9px;padding:8px 4px;font-size:13px;cursor:pointer;line-height:1.3}
+  .box{width:19px;height:19px;border-radius:6px;border:1.5px solid #cfd6d3;flex:0 0 auto;display:flex;align-items:center;justify-content:center;color:#fff}
+  .opt.on .box{background:var(--green);border-color:var(--green)}
+  .opt .box svg{width:12px;height:12px;opacity:0}
+  .opt.on .box svg{opacity:1}
+
+  .cta{padding:14px 18px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(0deg,var(--bg),rgba(234,240,238,0));}
+  .btn{width:100%;padding:15px;border-radius:14px;border:none;font-size:15px;font-weight:800;cursor:pointer}
+  .btn.primary{background:var(--green);color:#fff;box-shadow:0 6px 16px rgba(47,158,111,.35)}
+  .btn.primary:active{background:var(--green-dk)}
+  .btn.ghost{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+  .btn+.btn{margin-top:9px}
+
+  /* badge screen */
+  .celebrate{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+    padding:30px 26px;background:radial-gradient(circle at 50% 22%,#fff,var(--bg) 70%);position:relative;overflow:hidden}
+  .pop{position:absolute;width:9px;height:9px;border-radius:2px;opacity:.9;animation:drop 1.6s ease-in forwards}
+  @keyframes drop{0%{transform:translateY(-40px) rotate(0);opacity:1}100%{transform:translateY(560px) rotate(420deg);opacity:0}}
+  .celebrate .earn{font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--gold-dk);margin-bottom:14px;z-index:2}
+  .celebrate .bname{font-size:26px;font-weight:900;margin-top:18px;letter-spacing:-.4px;z-index:2}
+  .celebrate .bdesc{font-size:13.5px;color:var(--muted);margin-top:9px;line-height:1.45;max-width:280px;z-index:2}
+  .celebrate .stat{margin-top:20px;display:flex;gap:10px;z-index:2}
+  .stat .b{background:#fff;border:1px solid var(--line);border-radius:13px;padding:11px 16px;min-width:84px}
+  .stat .b .v{font-size:19px;font-weight:900;color:var(--green-dk)}
+  .stat .b .k{font-size:10.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin-top:2px}
+
+  .footer-note{font-size:10px;color:#9aa4a0;text-align:center;padding:6px 0 10px}
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <!-- ============ JOURNEY ============ -->
+  <div class="screen active" id="s-journey">
+    <div class="bar">
+      <div>
+        <h1>Read-Aloud Reflection</h1>
+        <div class="sub">After each lesson, reflect & grow</div>
+      </div>
+      <div class="chip" id="cycleChip">Cycle 1 · Foundational</div>
+    </div>
+    <div class="scroll">
+      <div class="jhead">
+        <div class="progcard">
+          <div class="progtop">
+            <div class="ring" id="ring"><span><b id="ringDone">0</b><small>/ 4 blocks</small></span></div>
+            <div class="progmeta">
+              <div class="t" id="progT">Let's begin your journey</div>
+              <div class="d" id="progD">Work through one block at a time. Earn a badge for each.</div>
+              <div class="xp"><span id="xpVal">0 XP</span><div class="xpbar"><i id="xpFill" style="width:0%"></i></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="seclabel">Your blocks</div>
+      <div class="path" id="path"><!-- nodes injected --></div>
+
+      <div class="seclabel">Badges</div>
+      <div class="ribbon" id="ribbon"><!-- badges injected --></div>
+
+      <div class="infocard">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg></div>
+        <div>
+          <div class="tt">3 constant check-ins ride along</div>
+          <div class="dd">Climate, book visibility and engagement appear inside <b>every</b> block. Doing a shared reading? Flip the toggle on inside any block to add those questions.</div>
+        </div>
+      </div>
+      <div class="footer-note">Mockup · tap anything · no answers required</div>
+    </div>
+  </div>
+
+  <!-- ============ BLOCK ============ -->
+  <div class="screen" id="s-block">
+    <div class="bhero">
+      <div class="bar" style="background:transparent;border:none;padding:0 0 4px">
+        <div class="iconbtn" onclick="go('journey')" style="background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.35);color:#fff">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </div>
+        <div class="chip" style="background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.3);color:#fff" id="bCount">Block 1 of 4</div>
+      </div>
+      <div class="row">
+        <div class="med" id="bMed"></div>
+        <div>
+          <div class="nm" id="bName">Block</div>
+          <div class="mt" id="bFocus">Foundational level</div>
+        </div>
+      </div>
+      <div class="sb" id="bSub"></div>
+      <div class="bsess" id="bSess"></div>
+    </div>
+
+    <div class="scroll" id="blockScroll">
+      <div class="levelseg" id="levelSeg">
+        <button class="seg active" data-l="f" onclick="setLevel('f')">Foundational</button>
+        <button class="seg" data-l="a" onclick="setLevel('a')">Advancing</button>
+      </div>
+      <div class="srtog">
+        <div>
+          <div class="ti">Shared reading today?</div>
+          <div class="de">Toggle on to add the shared-reading check-ins</div>
+        </div>
+        <div class="switch" id="srSwitch" onclick="toggleSR()"><i></i></div>
+      </div>
+
+      <div class="grouphd"><div class="h" id="focusLabel">This block</div><div class="ln"></div></div>
+      <div id="blockItems"></div>
+
+      <div class="grouphd"><div class="h">Every session</div><div class="ln"></div></div>
+      <div id="constItems"></div>
+
+      <div id="srWrap" style="display:none">
+        <div class="grouphd"><div class="h">Shared reading</div><div class="ln"></div></div>
+        <div id="srItems"></div>
+      </div>
+      <div style="height:8px"></div>
+    </div>
+
+    <div class="cta">
+      <button class="btn primary" id="completeBtn" onclick="completeBlock()">Mark block complete</button>
+    </div>
+  </div>
+
+  <!-- ============ BADGE ============ -->
+  <div class="screen" id="s-badge">
+    <div class="celebrate" id="celebrate">
+      <div class="earn" id="earnLine">Badge earned</div>
+      <div class="med big" id="badgeMed"></div>
+      <div class="bigpips" id="badgePips"></div>
+      <div class="bname" id="badgeName">Storyteller</div>
+      <div class="bdesc" id="badgeDesc"></div>
+      <div class="stat">
+        <div class="b"><div class="v" id="stBlocks">1/4</div><div class="k">Blocks</div></div>
+        <div class="b"><div class="v" id="stXp">50</div><div class="k">XP</div></div>
+        <div class="b"><div class="v" id="stBadges">1</div><div class="k">Badges</div></div>
+      </div>
+    </div>
+    <div class="cta">
+      <button class="btn primary" id="nextBtn" onclick="nextBlock()">Next block</button>
+      <button class="btn ghost" onclick="go('journey')">Back to journey</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ---------- icons ---------- */
+const I = {
+  book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 6.6C10.4 5.1 7.6 4.6 4 5.2v13c3.6-.6 6.4-.1 8 1.4 1.6-1.5 4.4-2 8-1.4v-13c-3.6-.6-6.4-.1-8 1.4z"/><path d="M12 6.6V20"/></svg>',
+  spark:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z"/><circle cx="18.5" cy="5.5" r="1.4"/><circle cx="5.5" cy="17.5" r="1.1"/></svg>',
+  talk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h11a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M20 9h.5a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5H20v2.5L17 17"/></svg>',
+  people:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9" r="2.3"/><path d="M16 14.2A4.6 4.6 0 0 1 21 18.5"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4.5 4.5L19 7"/></svg>'
+};
+
+/* ---------- data ---------- */
+const BLOCKS = [
+  { name:"Read Aloud Fundamentals", focus:"Reading the book well, start to finish",
+    badge:"Storyteller", icon:I.book,
+    desc:"You've got the fundamentals down — the story is in good hands.",
+    items:[
+      {con:"Pre-reading engagement", sec:"Before reading",
+       f:"I introduced the book (title, author, illustrator) before reading.",
+       a:"I introduced the book and engaged children before reading.",
+       aDrops:[{q:"What did you do? (mark all that apply)",
+         opts:["Introduced the title, author, illustrator","Connected the story to children's experiences","Encouraged predictions","Briefly taught 1–2 challenging vocab words","Explored the cover and end papers","Other"]}]},
+      {con:"Clarity", sec:"During reading",
+       f:"I read aloud so all children could hear me clearly.",
+       a:"I read aloud clearly, accurately, and with good pace."},
+      {con:"Interactive reading", sec:"During reading",
+       f:"I used short interactions during reading.",
+       a:"I used short interactions during reading to deepen engagement, curiosity, or understanding.",
+       aDrops:[{q:"What did you do? (mark all that apply)",
+         opts:["Explained important words or ideas","Asked children to think or respond to the story","Asked children to make new predictions","Used pauses, page turns or pictures to build interest","Showed how pictures help tell the story","Used call-and-response","Other"]}]},
+      {con:"Post-reading comprehension", sec:"After reading",
+       f:"I used questions or activities after reading to support understanding.",
+       a:"I used questions or activities after reading to support understanding and extend children's thinking.",
+       aDrops:[{q:"Children were asked to… (mark all that apply)",
+         opts:["Recall — events, characters, story elements","Connect — to experiences, other stories, the world","Evaluate — motives, the book, the author's intent","Other"]}]},
+    ]},
+  { name:"Engaging Delivery", focus:"Bringing the story to life",
+    badge:"Captivator", icon:I.spark,
+    desc:"Voice, pace and pictures — you're pulling them right into the book.",
+    items:[
+      {con:"Expression", sec:"During reading",
+       f:"I read aloud with an expressive voice.",
+       a:"I read aloud expressively, using voice, eye contact, gestures, and body language."},
+      {con:"Pacing & flow", sec:"During reading",
+       f:"I kept interactions short during reading.",
+       a:"I kept interactions short and well-timed so the story flowed smoothly and children stayed engaged."},
+      {con:"Illustrations", sec:"During reading",
+       f:"I drew children's attention to the illustrations at key moments.",
+       a:"At key moments, I used the illustrations to spark curiosity and pull children deeper into the story."},
+    ]},
+  { name:"Deepen Meaning", focus:"Are children thinking and talking?",
+    badge:"Meaning Maker", icon:I.talk,
+    desc:"Children aren't just listening — they're thinking and talking.",
+    items:[
+      {con:"Peer talk", sec:"After reading",
+       f:"I made space for children to talk about the story, not just listen.",
+       a:"I had children listen and respond to each other, building on one another's ideas."},
+      {con:"Open-ended questions", sec:"Overall",
+       f:"I used open-ended questions.",
+       a:"I used open-ended questions that stretched children to predict, infer, or explain why."},
+      {con:"Lesson effectiveness", sec:"Overall",
+       f:"I delivered an organised lesson that worked toward the lesson goals.",
+       a:"I delivered an engaging, well-organised lesson that held children's attention and met the lesson goals.",
+       aDrops:[{q:"What helped? (mark all that apply)",
+         opts:["Good transitions","Well-chosen activities","Thoughtful questions and prompts"]}]},
+    ]},
+  { name:"Inclusivity", focus:"Every child, fully in",
+    badge:"All In", icon:I.people,
+    desc:"Every child, every voice. Nobody left on the sidelines.",
+    items:[
+      {con:"Equitable participation", sec:"Overall",
+       f:"I gave all children opportunities to participate.",
+       a:"I gave children different ways to take part — talking, gesturing, or partner talk — so everyone could join in comfortably."},
+      {con:"Think time", sec:"Overall",
+       f:"I gave children adequate thinking time before inviting responses.",
+       a:"I built in thinking time and used strategies like Turn & Talk so every child could form a response."},
+      {con:"Affirming climate", sec:"Overall",
+       f:"I valued all children's ideas without judgement.",
+       a:"I supported children to share ideas confidently and value each other's contributions."},
+    ]},
+];
+
+const CONST = [
+  {con:"Classroom climate", stmt:"I quickly settled the class and maintained a positive environment."},
+  {con:"Book visibility", stmt:"I made sure all children could see the book and all the pictures."},
+  {con:"Student engagement", stmt:"Students were engaged throughout the lesson."},
+];
+
+const SR = [
+  {con:"Engaging second reading",
+   stmt:"After my first reading, I involved learners in an engaging second reading.",
+   drops:[
+     {q:"What did you use?",
+      opts:["Big Book (everyone can see)","Small copies (each child or pair has the book)"]},
+     {q:"What did you do? (mark all that apply)",
+      opts:["Re-read the book and invited learners to read along","Had learners re-read interesting words, phrases or sentences","Had learners make sounds or do actions from the story","Moved a pointer under the words so all could follow (Big Book only)","Other"]}
+   ]},
+  {con:"Scaffolding to reading abilities",
+   stmt:"I made the activity accessible by adjusting it to suit different reading abilities."},
+];
+
+const XP_PER = 20;          // per session
+const NEEDED = 3;           // sessions to complete a block
+const state = { counts:[0,0,0,0], cur:0, level:'f', srOn:false, ans:{}, checks:{} };
+
+/* ---------- journey ---------- */
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('s-'+id).classList.add('active');
+  document.querySelector('#s-'+id+' .scroll, #s-'+id+' .celebrate')?.scrollTo?.(0,0);
+  if(id==='journey') renderJourney();
+}
+function doneCount(){ return state.counts.filter(c=>c>=NEEDED).length; }
+function totalSessions(){ return state.counts.reduce((a,c)=>a+c,0); }
+function firstIncomplete(){ const i=state.counts.findIndex(c=>c<NEEDED); return i<0?0:i; }
+function pips(c){ return '<span class="pips">'+[0,1,2].map(k=>`<i class="pip ${k<c?'on':''}"></i>`).join('')+'</span>'; }
+
+function renderJourney(){
+  const blocksDone=doneCount(), sessions=totalSessions(), pct=Math.round(blocksDone/4*100);
+  document.getElementById('ringDone').textContent=blocksDone;
+  document.getElementById('ring').style.setProperty('--p',pct);
+  document.getElementById('xpVal').textContent=(sessions*XP_PER)+' XP';
+  document.getElementById('xpFill').style.width=Math.round(sessions/12*100)+'%';
+  const allDone=blocksDone===4;
+  document.getElementById('progT').textContent= allDone?"Cycle 1 complete!":(sessions?"Nice progress — keep going":"Let's begin your journey");
+  document.getElementById('progD').textContent= allDone?"You've earned all four badges. Cycle 2 (Advancing) is next.":"Complete each block 3 times to earn its badge and move on.";
+  document.getElementById('cycleChip').textContent = allDone?"Cycle 2 · Advancing →":"Cycle 1 · Foundational";
+
+  const cur=firstIncomplete();
+  const path=document.getElementById('path'); path.innerHTML='';
+  BLOCKS.forEach((b,i)=>{
+    const c=state.counts[i], done=c>=NEEDED, isCur=!done && i===cur;
+    const node=document.createElement('div'); node.className='node';
+    node.innerHTML=`
+      <div class="rail"></div>
+      <div class="medwrap"><div class="med ${done?'on':(isCur?'cur':'')}">${b.icon}${done?'<span class="tick">'+I.check+'</span>':''}</div></div>
+      <div class="blockcard ${isCur?'current':''}" onclick="openBlock(${i})">
+        <div class="bc-main">
+          <div class="nm">${b.name}</div>
+          <div class="sb">${b.focus}</div>
+          <div class="bprog">${pips(c)}<span class="pc">${done?'Badge earned':c+' / 3 sessions'}</span></div>
+        </div>
+        <div class="pill ${done?'done':(isCur?'start':'cont')}">${done?'★ '+b.badge:(isCur?(c>0?'Continue':'Start'):'Open')}</div>
+      </div>`;
+    path.appendChild(node);
+  });
+
+  const rib=document.getElementById('ribbon'); rib.innerHTML='';
+  BLOCKS.forEach((b,i)=>{
+    const on=state.counts[i]>=NEEDED;
+    const el=document.createElement('div'); el.className='rb '+(on?'on':'');
+    el.innerHTML=`<div class="med ${on?'on':''}">${b.icon}</div><div class="lab">${on?b.badge:'Locked'}</div>`;
+    rib.appendChild(el);
+  });
+}
+
+/* ---------- block ---------- */
+function openBlock(i){
+  state.cur=i; state.srOn=false; state.level='f';
+  state.ans={}; state.checks={};   // clean slate every session
+  const b=BLOCKS[i];
+  document.getElementById('bCount').textContent=`Block ${i+1} of 4`;
+  document.getElementById('bName').textContent=b.name;
+  document.getElementById('bFocus').textContent='Foundational level';
+  document.getElementById('bSub').textContent=b.focus;
+  document.getElementById('bMed').innerHTML=b.icon;
+  document.getElementById('focusLabel').textContent='This block';
+  document.querySelectorAll('#levelSeg .seg').forEach(el=>el.classList.toggle('active',el.dataset.l==='f'));
+  document.getElementById('srSwitch').classList.remove('on');
+  document.getElementById('srWrap').style.display='none';
+  document.getElementById('completeBtn').textContent = state.counts[i]>=NEEDED?'Block complete ✓  ·  log again':'Mark session complete';
+  document.getElementById('bSess').innerHTML = pips(state.counts[i])+'<span>'+state.counts[i]+' of 3 sessions done</span>';
+  rerenderItems();
+  document.getElementById('blockScroll').scrollTo(0,0);
+  go('block');
+}
+
+function card(it,key,o){
+  const tags=o.tags||[];
+  const tagHtml = tags.map(t=>{
+    if(t==='sec') return `<span class="tag sec">${it.sec}</span>`;
+    if(t==='alw') return `<span class="tag alw">Always</span>`;
+    if(t==='sr')  return `<span class="tag sr">Shared reading</span>`;
+  }).join('');
+  const ans=state.ans[key];
+  const stmt = o.leveled ? (state.level==='a'?it.a:it.f) : it.stmt;
+  const dropData = o.leveled ? (state.level==='a'?(it.aDrops||[]):[]) : (it.drops||[]);
+  const drop = dropData.map((d,di)=>{
+    const dkey=key+'_'+di;
+    return `<div class="drop ${ans==='yes'?'show':''}">
+      <div class="q">${d.q}</div>
+      ${d.opts.map((opt,k)=>{
+        const on=(state.checks[dkey]||[]).includes(k);
+        return `<div class="opt ${on?'on':''}" onclick="toggleOpt('${key}',${di},${k})"><span class="box">${I.check}</span><span>${opt}</span></div>`;
+      }).join('')}
+    </div>`;
+  }).join('');
+  return `<div class="item">
+    <div class="tags">${tagHtml}</div>
+    <div class="con">${it.con}</div>
+    <div class="stmt">${stmt}</div>
+    <div class="yn">
+      <button class="y ${ans==='yes'?'sel':''}" onclick="setYN('${key}','yes')">Yes</button>
+      <button class="n ${ans==='no'?'sel':''}" onclick="setYN('${key}','no')">Not yet</button>
+    </div>${drop}</div>`;
+}
+
+function rerenderItems(){
+  const b=BLOCKS[state.cur];
+  document.getElementById('blockItems').innerHTML = b.items.map((it,j)=>card(it,'b'+state.cur+'_'+j,{leveled:true,tags:['sec']})).join('');
+  document.getElementById('constItems').innerHTML = CONST.map((it,j)=>card(it,'c'+j,{tags:['alw']})).join('');
+  document.getElementById('srItems').innerHTML = SR.map((it,j)=>card(it,'s'+j,{tags:['sr']})).join('');
+}
+function setYN(key,v){
+  state.ans[key]= state.ans[key]===v?null:v;
+  rerenderItems();
+}
+function toggleOpt(key,di,k){
+  const dkey=key+'_'+di;
+  const arr=state.checks[dkey]||(state.checks[dkey]=[]);
+  const idx=arr.indexOf(k); if(idx<0)arr.push(k); else arr.splice(idx,1);
+  state.ans[key]='yes';
+  rerenderItems();
+}
+function setLevel(l){
+  state.level=l;
+  document.querySelectorAll('#levelSeg .seg').forEach(el=>el.classList.toggle('active',el.dataset.l===l));
+  document.getElementById('bFocus').textContent=(l==='a'?'Advancing level':'Foundational level');
+  rerenderItems();
+}
+function toggleSR(){
+  state.srOn=!state.srOn;
+  document.getElementById('srSwitch').classList.toggle('on',state.srOn);
+  document.getElementById('srWrap').style.display=state.srOn?'block':'none';
+}
+
+/* ---------- complete / badge ---------- */
+function completeBlock(){
+  const i=state.cur; if(state.counts[i]<NEEDED) state.counts[i]++;
+  const c=state.counts[i], b=BLOCKS[i], full=c>=NEEDED, blocksDone=doneCount(), sessions=totalSessions();
+  document.getElementById('badgePips').innerHTML=pips(c);
+  const med=document.getElementById('badgeMed'); med.innerHTML=b.icon; med.className='med big '+(full?'on':'cur');
+  document.getElementById('stBlocks').textContent=blocksDone+'/4';
+  document.getElementById('stXp').textContent=sessions*XP_PER;
+  document.getElementById('stBadges').textContent=blocksDone;
+  const nb=document.getElementById('nextBtn');
+  if(full){
+    document.getElementById('earnLine').textContent= blocksDone===4?'Final badge earned':'Badge earned';
+    document.getElementById('badgeName').textContent=b.badge;
+    document.getElementById('badgeDesc').textContent=b.desc;
+    if(blocksDone===4){ nb.textContent='See your badges'; nb.onclick=()=>go('journey'); }
+    else { nb.textContent='Next block'; nb.onclick=nextBlock; }
+    confetti(28);
+  } else {
+    const left=NEEDED-c;
+    document.getElementById('earnLine').textContent='Session '+c+' of 3 logged';
+    document.getElementById('badgeName').textContent=c+' of 3';
+    document.getElementById('badgeDesc').textContent=left+' more '+(left===1?'session':'sessions')+' to earn your '+b.badge+' badge.';
+    nb.textContent='Log another session'; nb.onclick=()=>openBlock(i);
+    confetti(12);
+  }
+  go('badge');
+}
+function nextBlock(){ openBlock(firstIncomplete()); }
+
+function confetti(num){
+  const c=document.getElementById('celebrate');
+  c.querySelectorAll('.pop').forEach(p=>p.remove());
+  const cols=['#2f9e6f','#e8b04b','#3d7fb0','#e07a6b','#7a5bb0'];
+  for(let n=0;n<(num||26);n++){
+    const p=document.createElement('div'); p.className='pop';
+    p.style.left=(8+Math.random()*84)+'%';
+    p.style.background=cols[n%cols.length];
+    p.style.animationDelay=(Math.random()*.5)+'s';
+    p.style.top=(-10-Math.random()*30)+'px';
+    c.appendChild(p);
+  }
+}
+
+renderJourney();
+</script>
+</body>
+</html>
